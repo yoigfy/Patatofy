@@ -7,19 +7,32 @@ on:
         description: "Direct download URL to a decrypted Spotify IPA"
         required: true
         type: string
+      runner:
+        description: "macOS runner"
+        required: false
+        default: "macos-15-intel"
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-15
 
 env:
   SWIFTPROTOBUF_VERSION: "1.29.0"
   SWIFTPROTOBUF_SHA256: "1e94534463a7066e25fb2a2a81c90b9e071c91a482677c5716d41dbe7c03c544"
-  IVINJECT_SHA256: "6468457332e03c6a1613a26bf6e376eb204d7abeaf714c21499decaa2d6f8059"
-  IPAPATCH_SHA256: "e40d136d65028b6c276a0176528e4ccc42d01e576f4df5336a45acde1d098b10"
+  IVINJECT_SHA256_ARM64: "6468457332e03c6a1613a26bf6e376eb204d7abeaf714c21499decaa2d6f8059"
+  IVINJECT_SHA256_X64: "99099b71e5da616607206fb9caf7ba5741d376abd2a8aec68a0452ef377ff58a"
+  IPAPATCH_SHA256_ARM64: "e40d136d65028b6c276a0176528e4ccc42d01e576f4df5336a45acde1d098b10"
+  IPAPATCH_SHA256_X64: "cc5bbfa81fe35510fe1c33aca0b83b5921950df4ac6a00851b4208774c221f76"
+  LDID_VERSION: "v2.1.5-procursus8"
+  LDID_SHA256_ARM64: "99b8c3052c188184e259b9c512f8ceb7c40ca89e44c99bb96b38c4bd635ff4df"
+  LDID_SHA256_X64: "d15baf446b7908b202210f3d852e8ba794c6fba4d7f83fe55f9db89b2a2ff9f6"
   INSERT_DYLIB_COMMIT: "ce8b08ccc71bf3dd832b5b0c3296284dd2940f86"
   IVINJECT_COMMIT: "6f1a9887df558cfbd6a3696f8b259720f457c0c5"
   SAFARI_EXTENSION_COMMIT: "6523fcd3a45796beb89ce82f3f9ba032c85ae837"
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     permissions:
       contents: read
     env:
@@ -84,7 +97,7 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install make dpkg ldid
+          brew install make
           echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
 
       - name: Download SwiftProtobuf
@@ -131,27 +144,54 @@ jobs:
           mkdir -p "$bin"
           echo "$bin" >> "$GITHUB_PATH"
 
+          curl -fL --retry 3 -o "$bin/ldid" "https://github.com/ProcursusTeam/ldid/releases/download/${LDID_VERSION}/$ldid_asset"
+          echo "$ldid_sha  $bin/ldid" | shasum -a 256 -c -
+          chmod +x "$bin/ldid"
+
           fetch_commit "Tyilo/insert_dylib" "$RUNNER_TEMP/insert_dylib" "$INSERT_DYLIB_COMMIT"
           xcrun clang -x c "$RUNNER_TEMP/insert_dylib/insert_dylib/main.c" -o "$bin/insert-dylib"
           chmod +x "$bin/insert-dylib"
 
+          case "$(uname -m)" in
+            arm64)
+              ivinject_asset="ivinject-arm64"
+              ivinject_sha="$IVINJECT_SHA256_ARM64"
+              ipapatch_asset="ipapatch.macos-arm64"
+              ipapatch_sha="$IPAPATCH_SHA256_ARM64"
+              ldid_asset="ldid_macosx_arm64"
+              ldid_sha="$LDID_SHA256_ARM64"
+              ;;
+            x86_64)
+              ivinject_asset="ivinject-x64"
+              ivinject_sha="$IVINJECT_SHA256_X64"
+              ipapatch_asset="ipapatch.macos-amd64"
+              ipapatch_sha="$IPAPATCH_SHA256_X64"
+              ldid_asset="ldid_macosx_x86_64"
+              ldid_sha="$LDID_SHA256_X64"
+              ;;
+            *)
+              echo "::error::Unsupported runner architecture: $(uname -m)"
+              exit 1
+              ;;
+          esac
+
           fetch_commit "whoeevee/ivinject" "$RUNNER_TEMP/ivinject" "$IVINJECT_COMMIT"
           mkdir -p "$HOME/.ivinject"
           cp -R "$RUNNER_TEMP/ivinject/KnownFrameworks/." "$HOME/.ivinject/"
-          curl -fL --retry 3 -o "$bin/ivinject-arm64" https://github.com/whoeevee/ivinject/releases/download/first/ivinject-arm64
-          echo "${IVINJECT_SHA256}  $bin/ivinject-arm64" | shasum -a 256 -c -
-          chmod +x "$bin/ivinject-arm64"
+          curl -fL --retry 3 -o "$bin/ivinject" "https://github.com/whoeevee/ivinject/releases/download/first/$ivinject_asset"
+          echo "$ivinject_sha  $bin/ivinject" | shasum -a 256 -c -
+          chmod +x "$bin/ivinject"
 
           fetch_commit "BillyCurtis/OpenSpotifySafariExtension" "$RUNNER_TEMP/OpenSpotifySafariExtension" "$SAFARI_EXTENSION_COMMIT"
 
-          curl -fL --retry 3 -o "$bin/ipapatch" https://github.com/asdfzxcvbn/ipapatch/releases/download/v2.1.0/ipapatch.macos-arm64
-          echo "${IPAPATCH_SHA256}  $bin/ipapatch" | shasum -a 256 -c -
+          curl -fL --retry 3 -o "$bin/ipapatch" "https://github.com/asdfzxcvbn/ipapatch/releases/download/v2.1.0/$ipapatch_asset"
+          echo "$ipapatch_sha  $bin/ipapatch" | shasum -a 256 -c -
           chmod +x "$bin/ipapatch"
 
       - name: Create Patatofy IPA
         run: |
           mkdir -p dist
-          ivinject-arm64 "${{ steps.spotify.outputs.ipa }}" dist/Patatofy.ipa \
+          ivinject "${{ steps.spotify.outputs.ipa }}" dist/Patatofy.ipa \
             -i "${{ steps.tweak.outputs.deb }}" "${{ steps.swiftprotobuf.outputs.deb }}" \
             "$RUNNER_TEMP/OpenSpotifySafariExtension/OpenSpotifySafariExtension.appex" \
             -s - -d --level Optimal

@@ -22,6 +22,7 @@ This tweak makes Spotify think you have a Premium subscription, granting free li
     <li>Select <strong>Build Patatofy IPA</strong> and click <strong>Run workflow</strong>.</li>
     <li>Paste a direct download link to your decrypted Spotify IPA in the <strong>Direct download URL to a decrypted Spotify IPA</strong> field.</li>
     <li><strong>NOTE:</strong> The link must point directly to the IPA file, not to a webpage. The workflow checks that the file is a valid Spotify IPA.</li>
+    <li>Leave the <strong>macOS runner</strong> field on <code>macos-15-intel</code>. If the job fails with <em>The job was not acquired by Runner of type hosted even after multiple attempts</em>, GitHub had no free runner at that time. Select <code>macos-15</code> for the runner and click <strong>Run workflow</strong> again, or try again later.</li>
     <li>Click <strong>Run workflow</strong> and wait for the build to finish. The workflow builds Patatofy from source, injects it into the Spotify IPA, and creates two files: <code>Patatofy.ipa</code> and <code>Patatofy-patched.ipa</code>.</li>
     <li>Open the finished run and download the <code>Patatofy-IPA-&lt;run number&gt;</code> artifact from the <strong>Artifacts</strong> section.</li>
   </ol>
