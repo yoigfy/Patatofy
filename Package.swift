@@ -65,11 +65,11 @@ let swiftFlags: [String] = libFlags + [
 ]
 
 let package = Package(
-    name: "EeveeSpotify",
+    name: "Patatofy",
     platforms: [.iOS(deploymentTarget)],
     products: [
         .library(
-            name: "EeveeSpotify",
+            name: "Patatofy",
             targets: ["EeveeSpotify"]
         ),
     ],

@@ -3,7 +3,7 @@ import SwiftUI
 import libroot
 
 class BundleHelper {
-    private let bundleName = "EeveeSpotify"
+    private let bundleName = "Patatofy"
     
     private let bundle: Bundle
     private let enBundle: Bundle

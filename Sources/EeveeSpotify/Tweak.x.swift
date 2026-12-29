@@ -51,6 +51,10 @@ struct EeveeSpotify: Tweak {
     }
     
     init() {
+        ThemeHelper.reloadOptions()
+        ThemeHelper.applyAccentColor()
+        AppCustomizationGroup().activate()
+        
         if UserDefaults.experimentsOptions.showInstagramDestination {
             InstgramDestinationGroup().activate()
         }
@@ -59,9 +63,7 @@ struct EeveeSpotify: Tweak {
             DarkPopUps().activate()
         }
         
-        if UserDefaults.patchType.isPatching {
-            activatePremiumPatchingGroup()
-        }
+        activatePremiumPatchingGroup()
         
         if UserDefaults.lyricsSource.isReplacingLyrics {
             BaseLyricsGroup().activate()

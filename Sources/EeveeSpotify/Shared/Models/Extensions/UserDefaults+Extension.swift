@@ -5,7 +5,6 @@ extension UserDefaults {
     
     private static let musixmatchTokenKey = "musixmatchToken"
     private static let darkPopUpsKey = "darkPopUps"
-    private static let patchTypeKey = "patchType"
     private static let overwriteConfigurationKey = "overwriteConfiguration"
     private static let lyricsColorsKey = "lyricsColors"
     private static let lyricsOptionsKey = "lyricsOptions"
@@ -29,22 +28,9 @@ extension UserDefaults {
         }
     }
 
-    static var patchType: EeveePatchType {
-        get {
-            if let rawValue = container.object(forKey: patchTypeKey) as? Int {
-                return EeveePatchType(rawValue: rawValue) ?? .requests
-            }
-
-            return .notSet
-        }
-        set (patchType) {
-            container.set(patchType.rawValue, forKey: patchTypeKey)
-        }
-    }
-    
     static var overwriteConfiguration: Bool {
         get {
-            container.bool(forKey: overwriteConfigurationKey)
+            container.object(forKey: overwriteConfigurationKey) as? Bool ?? true
         }
         set (overwriteConfiguration) {
             container.set(overwriteConfiguration, forKey: overwriteConfigurationKey)

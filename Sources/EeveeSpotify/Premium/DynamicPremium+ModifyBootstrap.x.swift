@@ -1,13 +1,5 @@
 import Orion
 
-private func showHavePremiumPopUp() {
-    PopUpHelper.showPopUp(
-        delayed: true,
-        message: "have_premium_popup".localized,
-        buttonText: "OK".uiKitLocalized
-    )
-}
-
 class SpotifySessionDelegateBootstrapHook: ClassHook<NSObject>, SpotifySessionDelegate {
     static var targetName: String {
         switch EeveeSpotify.hookTarget {
@@ -63,39 +55,23 @@ class SpotifySessionDelegateBootstrapHook: ClassHook<NSObject>, SpotifySessionDe
             do {
                 var bootstrapMessage = try BootstrapMessage(serializedBytes: buffer)
                 
-                if UserDefaults.patchType == .notSet {
-                    if bootstrapMessage.attributes["type"]?.stringValue == "premium" {
-                        UserDefaults.patchType = .disabled
-                        showHavePremiumPopUp()
-                    }
-                    else {
-                        UserDefaults.patchType = .requests
-                        activatePremiumPatchingGroup()
-                    }
-                    
-                    NSLog("[EeveeSpotify] Fetched bootstrap, \(UserDefaults.patchType) was set")
-                }
+                modifyRemoteConfiguration(&bootstrapMessage.ucsResponse)
                 
-                if UserDefaults.patchType == .requests {
-                    modifyRemoteConfiguration(&bootstrapMessage.ucsResponse)
-                    
-                    orig.URLSession(
-                        session,
-                        dataTask: task,
-                        didReceiveData: try bootstrapMessage.serializedBytes()
-                    )
-                    
-                    NSLog("[EeveeSpotify] Modified bootstrap data")
-                }
-                else {
-                    orig.URLSession(session, dataTask: task, didReceiveData: buffer)
-                }
+                orig.URLSession(
+                    session,
+                    dataTask: task,
+                    didReceiveData: try bootstrapMessage.serializedBytes()
+                )
                 
+                NSLog("[Patatofy] Modified bootstrap data")
                 orig.URLSession(session, task: task, didCompleteWithError: nil)
                 return
             }
             catch {
-                NSLog("[EeveeSpotify] Unable to modify bootstrap data: \(error)")
+                NSLog("[Patatofy] Unable to modify bootstrap data: \(error)")
+                orig.URLSession(session, dataTask: task, didReceiveData: buffer)
+                orig.URLSession(session, task: task, didCompleteWithError: nil)
+                return
             }
         }
         

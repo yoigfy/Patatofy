@@ -2,7 +2,7 @@ import Foundation
 
 func getPremiumPlanBadge() throws -> Data {
     let badge = YourPremiumBadge.with {
-        $0.name = "Eevee"
+        $0.name = "Patatofy"
         $0.version = 2
         $0.colorCode = "#FFD2D7"
     }
@@ -13,8 +13,8 @@ func getPremiumPlanBadge() throws -> Data {
 func getPremiumPlanRowData(originalPremiumPlanRow: PremiumPlanRow) throws -> Data {
     var premiumPlanRow = originalPremiumPlanRow
     
-    premiumPlanRow.planName = "EeveeSpotify"
-    premiumPlanRow.planIdentifier = "Eevee"
+    premiumPlanRow.planName = "Patatofy"
+    premiumPlanRow.planIdentifier = "Patatofy"
     premiumPlanRow.colorCode = "#FFD2D7"
     
     return try premiumPlanRow.serializedData()
@@ -28,22 +28,22 @@ func getPlanOverviewData() throws -> Data {
         }
         $0.subscription = SpotifyPlan.SubscriptionInfo.with {
             $0.planVariant = 2
-            $0.planName = "EeveeSpotify"
-            $0.planCategory = "Eevee"
+            $0.planName = "Patatofy"
+            $0.planCategory = "Patatofy"
             $0.colorCode = "#FFD2D7"
             $0.features = [
                 SpotifyPlan.Feature.with {
-                    $0.color = "#1ED760"
+                    $0.color = ThemeHelper.accentHexString
                     $0.description_p = "ad_free_music_listening".localized
                     $0.icon = SpotifyPlan.IconType.check
                 },
                 SpotifyPlan.Feature.with {
-                    $0.color = "#1ED760"
+                    $0.color = ThemeHelper.accentHexString
                     $0.description_p = "play_songs_in_any_order".localized
                     $0.icon = SpotifyPlan.IconType.check
                 },
                 SpotifyPlan.Feature.with {
-                    $0.color = "#1ED760"
+                    $0.color = ThemeHelper.accentHexString
                     $0.description_p = "organize_listening_queue".localized
                     $0.icon = SpotifyPlan.IconType.check
                 }

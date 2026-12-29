@@ -45,7 +45,7 @@ jobs:
        tar -xvf data.tar.lzma
        cp -r var/jb/Library/Frameworks/SwiftProtobuf.framework $THEOS/lib/iphone/rootless
 
-   - name: Build EeveeSpotify (rootful)
+   - name: Build Patatofy (rootful)
      run: |
        make package FINALPACKAGE=1
        echo "filename=$(find . -not -name '*debug*' -path './packages/*' | cut -d/ -f3)" >> $GITHUB_ENV
@@ -55,7 +55,7 @@ jobs:
        path: packages/${{env.filename}}
        if-no-files-found: error
 
-   - name: Build EeveeSpotify (rootless)
+   - name: Build Patatofy (rootless)
      run: |
        make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
        echo "filename=$(find . -name '*arm64*' -path './packages/*' | cut -d/ -f3)" >> $GITHUB_ENV
@@ -81,7 +81,7 @@ jobs:
       with:
         merge-multiple: true
 
-    - name: Set EeveeSpotify Versions
+    - name: Set Patatofy Versions
       run: |
         EEVEESPOTIFY_ROOTFUL=$(echo *iphoneos-arm.deb)
         EEVEESPOTIFY_ROOTLESS=$(echo *iphoneos-arm64.deb)
@@ -140,9 +140,9 @@ jobs:
         LATEST_EEVEESPOTIFY_VERSION=$(gh release list --limit 1 --json tagName --jq '.[0].tagName[5:]')
         echo "LATEST_EEVEESPOTIFY_VERSION=$LATEST_EEVEESPOTIFY_VERSION" >> $GITHUB_ENV
 
-    - name: Create EeveeSpotify Package
+    - name: Create Patatofy Package
       run: |
-        EEVEESPOTIFY_PACKAGE="EeveeSpotify-${EEVEESPOTIFY_VERSION}-${SPOTIFY_VERSION}.ipa"
+        EEVEESPOTIFY_PACKAGE="Patatofy-${EEVEESPOTIFY_VERSION}-${SPOTIFY_VERSION}.ipa"
         echo "EEVEESPOTIFY_PACKAGE=$EEVEESPOTIFY_PACKAGE" >> $GITHUB_ENV
 
         ivinject-arm64 "$SPOTIFY_PACKAGE" "$EEVEESPOTIFY_PACKAGE" \
@@ -151,7 +151,7 @@ jobs:
 
     - name: Create Patched Package
       run: |
-        EEVEESPOTIFY_PATCHED_PACKAGE="EeveeSpotify-${EEVEESPOTIFY_VERSION}-${SPOTIFY_VERSION}-patched.ipa"
+        EEVEESPOTIFY_PATCHED_PACKAGE="Patatofy-${EEVEESPOTIFY_VERSION}-${SPOTIFY_VERSION}-patched.ipa"
         echo "EEVEESPOTIFY_PATCHED_PACKAGE=$EEVEESPOTIFY_PATCHED_PACKAGE" >> $GITHUB_ENV
 
         ipapatch -input "$EEVEESPOTIFY_PACKAGE" -output "$EEVEESPOTIFY_PATCHED_PACKAGE"
@@ -194,7 +194,7 @@ jobs:
         GITHUB_TOKEN: ${{ github.token }}
       with:
         tag_name: swift${{ env.EEVEESPOTIFY_VERSION }}
-        release_name: Swift ${{ env.EEVEESPOTIFY_VERSION }}
+        release_name: Patatofy ${{ env.EEVEESPOTIFY_VERSION }}
         body: ${{ env.CHANGELOG }}
         draft: false
         prerelease: false

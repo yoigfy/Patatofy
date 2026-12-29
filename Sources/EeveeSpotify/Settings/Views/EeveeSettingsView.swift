@@ -3,10 +3,10 @@ import UIKit
 
 struct EeveeSettingsView: View {
     let navigationController: UINavigationController
-    static let spotifyAccentColor = Color(hex: "#1ed760")
     
     @State private var hasShownCommonIssuesTip = UserDefaults.hasShownCommonIssuesTip
     @State private var isClearingData = false
+    @State private var accentColor = ThemeHelper.accentColor
     
     private func pushSettingsController(with view: any View, title: String) {
         let viewController = EeveeSettingsViewController(
@@ -19,7 +19,7 @@ struct EeveeSettingsView: View {
     
     init(navigationController: UINavigationController) {
         self.navigationController = navigationController
-        UIView.appearance().tintColor = UIColor(EeveeSettingsView.spotifyAccentColor)
+        ThemeHelper.refreshAccentColor()
     }
 
     var body: some View {
@@ -113,11 +113,14 @@ struct EeveeSettingsView: View {
             }
         }
         .listStyle(GroupedListStyle())
+        .accentColor(accentColor)
         
         .animation(.default, value: isClearingData)
         .animation(.default, value: hasShownCommonIssuesTip)
         
         .onAppear {
+            accentColor = ThemeHelper.accentColor
+            ThemeHelper.refreshAccentColor()
             WindowHelper.shared.overrideUserInterfaceStyle(.dark)
         }
     }

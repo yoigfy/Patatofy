@@ -1,0 +1,138 @@
+/* MARK: Settings */
+
+patching = "Aplicação de correções";
+lyrics = "Letras";
+customization = "Personalização";
+
+common_issues_tip_title = "Está com problemas?";
+
+common_issues_tip_message = "Se estiver a enfrentar problemas, como não conseguir reproduzir nenhuma música, confira";
+common_issues_tip_button = "Problemas comuns";
+
+reset_data = "Predefinir Dados";
+reset_data_description = "Limpa os dados em cache e reinicia a aplicação.";
+
+checking_for_update = "A procurar atualizações...";
+update_available = "Atualização disponível";
+
+restart_is_required_description = "É necessário reiniciar a aplicação após a alteração.";
+
+// Patching
+
+patching_description = "O Patatofy intercepta pedidos para carregar dados do utilizador, descodifica-os e modifica os parâmetros em tempo real.
+
+%@";
+
+overwrite_configuration = "Substituir Configuração";
+overwrite_configuration_description = "Substitui a configuração remota pela versão Premium descartada. Esta configuração define a maioria dos parâmetros de interface e pode ser útil, embora possa causar alguns problemas.";
+
+// Lyrics
+
+do_not_replace_lyrics = "Não substituir letras da música";
+lyrics_source = "Fonte de Letras da música";
+lyrics_source_description = "Podes selecionar a fonte de letras da música que preferires.
+
+Genius: Oferece letras de melhor qualidade, um maior número de músicas e atualiza as letras mais rapidamente. Não está, nem estará, sincronizado.
+
+LRCLIB: O serviço mais aberto, que oferece letras sincronizadas. No entanto, faltam letras para muitas músicas.
+
+Musixmatch: O serviço utilizado pelo Spotify. Fornece letras sincronizadas para muitas músicas, mas precisa de um token de utilizador para usar esta fonte.";
+lyrics_additional_info = "Se o Patatofy não conseguir encontrar uma música ou processar as letras, verás a mensagem \"Não foi possível carregar as letras desta música\". As letras podem estar erradas para algumas músicas ao utilizar o Genius devido à forma como a modificação pesquisa as músicas. Fiz com que funcione na maioria dos casos.";
+petitlyrics_description = "PetitLyrics: Oferece muitas letras japonesas sincronizadas e algumas internacionais.";
+
+musixmatch_user_token = "Token de Utilizador Musixmatch";
+user_token_placeholder = "Insere o token de utilizador ou cola as informações de depuração";
+
+enter_user_token = "Inserir Token de Utilizador";
+enter_user_token_message = "Para utilizar o Musixmatch, precisa de obter o token de utilizador da aplicação oficial. Descarrega o Musixmatch da App Store, registe-se, depois vá a Definições > Ajuda > Copiar informações de depuração, e cole-as aqui. Também pode extrair o token usando MITM.";
+
+genius_fallback = "Genius opção de contingência";
+genius_fallback_description = "Carrega as letras do Genius se houver um problema com %@.";
+
+show_fallback_reasons = "Mostrar Motivos de Contingência";
+
+romanized_lyrics = "Letras Romanizadas";
+romanized_lyrics_description = "Exibe letras romanizadas para japonês, coreano e chinês.";
+
+musixmatch_language = "Idioma das Letras do Musixmatch";
+musixmatch_language_description = "Podes inserir um código de idioma de 2 letras no Musixmatch e ver as letras traduzidas, se disponíveis.";
+
+// UI
+
+appearance_preview = "Preview";
+preview_song_title = "Midnight Drive";
+preview_song_artist = "Patatofy";
+preview_lyrics_active = "Turn the lights down low";
+preview_lyrics_inactive = "And let the music play";
+
+accent_color = "Accent Color";
+accent_color_description = "Choose the highlight color for buttons, switches, sliders, and other controls. Some screens apply the new color after you open them again.";
+custom_color = "Custom Color";
+
+app_font = "App Font";
+font_style = "Font Style";
+font_style_system = "Default";
+font_style_rounded = "Rounded";
+font_style_serif = "Serif";
+font_style_monospaced = "Monospaced";
+bold_app_text = "Bold Text";
+app_font_description = "Change the font style for text in Spotify and Patatofy. Screens can keep the old font until they reload.";
+
+lyrics_text = "Lyrics Text";
+lyrics_font = "Lyrics Font";
+lyrics_font_size = "Text Size";
+lyrics_bold = "Bold Lyrics";
+custom_lyrics_text_colors = "Custom Text Colors";
+active_lyrics_color = "Active Line";
+inactive_lyrics_color = "Inactive Line";
+lyrics_text_description = "Choose the font style and size for lyrics. Turn on Custom Text Colors to pick the active and inactive line colors yourself. Some lyrics views update after they reload.";
+
+interface_section = "Interface";
+
+lyrics_background_color_section = "Cor de Fundo das Letras";
+lyrics_background_color_section_description = "Se ativar a opção Mostrar Cores Originais, as letras aparecerão nas cores originais do Spotify para as faixas que as possuírem.
+
+Podes definir uma cor estática ou um fator de normalização com base na cor da capa da faixa. Este fator determina o quanto as cores escuras são aclaradas e as cores claras são escurecidas. Geralmente, verá cores mais claras com um fator de normalização mais alto.";
+
+display_original_colors = "Mostrar Cores Originais";
+
+use_static_color = "Utilizar Cor Estática";
+static_color = "Cor Estática";
+
+color_normalization_factor = "Fator de Normalização de Cores";
+dark_popups = "Pop-ups Escuros";
+
+/* MARK: Premium PopUps */
+
+
+high_audio_quality_popup = "A qualidade de áudio muito alta é gerida pelo servidor e não está disponível com esta modificação.";
+playlist_downloading_popup = "O download nativo de listas de reprodução é gerido pelo servidor e não está disponível com esta modificação. Pode, no entanto, descarregar episódios de podcast e playlists locais.";
+download_local_playlist = "Descarregar Playlist Local";
+
+/* MARK: Lyrics */
+
+fallback_attribute = "Contingência";
+romanized_attribute = "Romanizado";
+
+musixmatch_unauthorized_popup = "A modificação não consegue carregar as letras do Musixmatch devido a um erro de autorização. Verifica ou atualiza o teu token do Musixmatch. Se estiveres a usar um iPad, deves obter o token na aplicação Musixmatch para iPad.";
+musixmatch_restricted_popup = "A modificação não consegue carregar as letras do Musixmatch porque estão restritas. Provavelmente, é um problema de direitos de autor devido ao endereço IP dos EUA, por isso deve alterá-lo se estiver nos EUA ou usar uma VPN.";
+
+// Errors Titles
+
+no_such_song = "Nenhuma Música Encontrada";
+musixmatch_restricted = "Restrito";
+invalid_musixmatch_token = "Não Autorizado";
+decoding_error = "Erro de Decodificação";
+no_current_track = "Sem Faixa Ativa";
+unknown_error = "Erro Desconhecido";
+
+// Instrumental Titles
+
+song_is_instrumental = "Esta faixa é instrumental.";
+let_the_music_play = "Deixa a música tocar...";
+
+// Título de músicas gostadas, deve corresponder à localização oficial do Spotify
+
+liked_songs = "Músicas de que Gostaste";
+
+contributors = "Contribuidores";

@@ -11,14 +11,13 @@ struct PopUpHelper {
     .shared()
 
     static func showPopUp(
-        delayed: Bool = false,
         message: String,
         buttonText: String,
         secondButtonText: String? = nil,
         onPrimaryClick: (() -> Void)? = nil,
         onSecondaryClick: (() -> Void)? = nil
     ) {
-        DispatchQueue.main.asyncAfter(deadline: delayed ? .now() + 3.0 : .now()) {
+        DispatchQueue.main.async {
             if isPopUpShowing {
                 return
             }
@@ -26,7 +25,7 @@ struct PopUpHelper {
             let model = Dynamic.SPTEncorePopUpDialogModel
                 .alloc(interface: SPTEncorePopUpDialogModel.self)
                 .initWithTitle(
-                    "EeveeSpotify",
+                    "Patatofy",
                     description: message,
                     image: nil,
                     primaryButtonTitle: buttonText,

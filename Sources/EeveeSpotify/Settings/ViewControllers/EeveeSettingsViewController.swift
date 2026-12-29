@@ -7,7 +7,9 @@ class EeveeSettingsViewController: SPTPageViewController {
     
     init(_ frame: CGRect, settingsView: AnyView, navigationTitle: String) {
         self.frame = frame
-        self.settingsView = settingsView
+        self.settingsView = AnyView(
+            settingsView.accentColor(ThemeHelper.accentColor)
+        )
         super.init(nibName: nil, bundle: nil)
         
         title = navigationTitle

@@ -22,7 +22,6 @@ class UIApplicationLiveContainerSharingHook: ClassHook<UIApplication> {
                     
                     if !success.boolValue {
                         PopUpHelper.showPopUp(
-                            delayed: false,
                             message: "could_not_share_popup".localized,
                             buttonText: "OK".uiKitLocalized
                         )

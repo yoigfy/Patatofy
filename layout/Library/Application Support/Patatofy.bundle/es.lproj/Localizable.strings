@@ -1,0 +1,167 @@
+/* MARK: Settings */
+
+patching = "Modificaciones";
+lyrics = "Letras";
+customization = "Personalización";
+experiments = "Experimentos";
+
+common_issues_tip_title = "¿Tienes problemas?";
+
+common_issues_tip_message = "Si te encuentras con un problema, como no poder reproducir ninguna canción, echa un vistazo a";
+common_issues_tip_button = "Problemas Comunes";
+
+reset_data = "Restablecer datos";
+reset_data_description = "Borra los datos almacenados en caché y reinicia la aplicación.";
+
+checking_for_update = "Comprobando actualizaciones...";
+update_available = "Actualización disponible";
+
+restart_is_required_description = "Es necesario reiniciar la aplicación para aplicar los cambios.";
+
+// Patching
+
+patching_description = "Patatofy intercepta las solicitudes de carga de datos de usuario, las deserializa y modifica los parámetros en tiempo real.
+
+%@";
+
+overwrite_configuration = "Sobreescribir la configuración";
+overwrite_configuration_description = "Sustituye la configuración remota por la configuración Premium volcada. Esta configuración define la mayoría de los parámetros UI/UX y puede ser útil, aunque podría causar problemas.";
+
+// Lyrics
+
+do_not_replace_lyrics = "No reemplazar las letras";
+lyrics_source = "Fuente de letras";
+lyrics_source_description = "Puedes seleccionar la fuente de letras que prefieras.
+
+Genius: Ofrece la mejor calidad de letras, proporciona el mayor número de canciones y actualiza las letras más rápidamente. No ofrece ni ofrecerá sincronización temporal.
+
+LRCLIB: Es el servicio más abierto y ofrece letras sincronizadas con el tiempo. Sin embargo, carece de letras para muchas canciones.
+
+Musixmatch: El servicio que utiliza Spotify. Ofrece letras sincronizadas con el tiempo para muchas canciones, pero necesitarás un token de usuario para utilizar esta fuente.";
+lyrics_additional_info = "Si Patatofy no puede encontrar una canción o procesar la letra, verás un mensaje: \"No se ha podido cargar la letra de esta canción\". La letra puede ser incorrecta para algunas canciones cuando se utiliza Genius debido a la forma en que el programa busca las canciones. He conseguido que funcione en la mayoría de los casos.";
+petitlyrics_description = "PetitLyrics: Ofrece un montón de letras en japonés sincronizadas con el tiempo y algunas internacionales.";
+
+musixmatch_user_token = "Token de Usuario de Musixmatch";
+user_token_placeholder = "Introducir Token de Usuario o Pegar Información de Depuración del portapapeles";
+
+enter_user_token = "Introduce el Token de Usuario";
+enter_user_token_message = "Para usar Musixmatch, necesitas recuperar tu token de usuario de la app oficial. Descarga Musixmatch de la App Store, regístrate y ve a Configuración > Obtener ayuda > Copiar información de depuración y pégala aquí. También puedes extraer el token usando MITM.";
+
+genius_fallback = "Genius como alternativa";
+genius_fallback_description = "Cargar letras desde Genius si hay un problema con %@.";
+
+show_fallback_reasons = "Mostrar razones de la alternativa";
+
+hide_lyrics_on_error = "Ocultar en caso de error";
+hide_lyrics_on_error_description = "Elimina el componente de Letras si las letras fallan al cargar.";
+
+romanized_lyrics = "Letras romanizadas";
+romanized_lyrics_description = "Muestra letras romanizadas para japonés, coreano y chino.";
+
+musixmatch_language = "Idioma de las letras de Musixmatch";
+musixmatch_language_description = "Puedes introducir un código de idioma de Musixmatch de 2 letras y ver las letras traducidas en Musixmatch si están disponibles.";
+
+// UI
+
+appearance_preview = "Preview";
+preview_song_title = "Midnight Drive";
+preview_song_artist = "Patatofy";
+preview_lyrics_active = "Turn the lights down low";
+preview_lyrics_inactive = "And let the music play";
+
+accent_color = "Accent Color";
+accent_color_description = "Choose the highlight color for buttons, switches, sliders, and other controls. Some screens apply the new color after you open them again.";
+custom_color = "Custom Color";
+
+app_font = "App Font";
+font_style = "Font Style";
+font_style_system = "Default";
+font_style_rounded = "Rounded";
+font_style_serif = "Serif";
+font_style_monospaced = "Monospaced";
+bold_app_text = "Bold Text";
+app_font_description = "Change the font style for text in Spotify and Patatofy. Screens can keep the old font until they reload.";
+
+lyrics_text = "Lyrics Text";
+lyrics_font = "Lyrics Font";
+lyrics_font_size = "Text Size";
+lyrics_bold = "Bold Lyrics";
+custom_lyrics_text_colors = "Custom Text Colors";
+active_lyrics_color = "Active Line";
+inactive_lyrics_color = "Inactive Line";
+lyrics_text_description = "Choose the font style and size for lyrics. Turn on Custom Text Colors to pick the active and inactive line colors yourself. Some lyrics views update after they reload.";
+
+interface_section = "Interface";
+
+lyrics_background_color_section = "Color de fondo de las letras";
+lyrics_background_color_section_description = "Si activas \"Mostrar colores originales\", las letras aparecerán con los colores originales de Spotify para las canciones que los tengan.
+
+Puedes establecer un color estático o un factor de normalización basado en el color de la pista extraída. Este factor determina cuánto se aclaran los colores oscuros y cuánto se oscurecen los claros. Generalmente, verás colores más claros con un factor de normalización más alto";
+
+display_original_colors = "Mostrar colores originales";
+
+use_static_color = "Usar color estático";
+static_color = "Color estático";
+
+color_normalization_factor = "Factor de normalización del color";
+dark_popups = "Ventanas emergentes oscuras";
+
+// Experiments
+
+show_instagram_destination = "Compartir en Instagram";
+show_instagram_destination_description = "Mostrar siempre el destino para compartir en Instagram. %@";
+
+livecontainer_sharing = "Compartir en LiveContainer";
+livecontainer_sharing_description = "Compartir en LiveContainer y copiar la URL si el destino seleccionado no es compatible.";
+
+/* MARK: Premium PopUps */
+
+
+high_audio_quality_popup = "La calidad de audio muy alta depende del servidor y no está disponible con este paquete de modificaciones.";
+playlist_downloading_popup = "La descarga nativa de listas de reproducción se realiza desde el servidor y no está disponible con este paquete de modificaciones. Sin embargo, puede descargar episodios de podcasts y listas de reproducción locales.";
+download_local_playlist = "Descargar una lista de reproducción local";
+
+//
+
+could_not_share_popup = "No se ha podido compartir al destino o LiveContainer seleccionado. La URL ha sido copiada.";
+
+/* MARK: Lyrics */
+
+fallback_attribute = "Alternativa";
+romanized_attribute = "Romanizada";
+
+musixmatch_unauthorized_popup = "Patatofy no puede cargar letras de Musixmatch debido a un error no autorizado. Por favor, comprueba o actualiza tu token de Musixmatch. Si utilizas un iPad, debes obtener el token de la aplicación Musixmatch para iPad.";
+musixmatch_restricted_popup = "Patatofy no puede cargar letras de Musixmatch porque están restringidas. Es probable que sea un problema de copyright debido a la dirección IP de EE.UU., por lo que deberías cambiarla si estás en EE.UU. o usar una VPN.";
+
+// Errors Titles
+
+no_such_song = "Canción no encontrada";
+musixmatch_restricted = "Restringido";
+invalid_musixmatch_token = "No autorizado";
+decoding_error = "Error de decodificación";
+no_current_track = "No hay pista en reproducción";
+unknown_error = "Error desconocido";
+
+// Instrumental Titles
+
+song_is_instrumental = "Esta canción es instrumental.";
+let_the_music_play = "Deja que la música suene...";
+
+// liked songs title, should match official spotify loc
+
+liked_songs = "Canciones que te gustan";
+
+contributors = "Colaboradores";
+
+request_anonymous_token = "Solicitar Token Anónimo";
+request_anonymous_token_description = "Pulse \"Solicitar Token Anónimo\" para solicitar un token a Musixmatch sin autorización.";
+
+lrclib_api = "Dirección del servidor";
+
+// Snapshot of your benefits, should match official spotify loc
+
+ad_free_music_listening = "Escuchar música sin anuncios";
+play_songs_in_any_order = "Reproducir canciones en cualquier orden";
+organize_listening_queue = "Organizar la cola de reproducción";
+
+payment_notice = "Patatofy aplica modificaciones para desbloquear ciertas funciones Premium. Es gratis.";

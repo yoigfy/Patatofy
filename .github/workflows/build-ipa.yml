@@ -1,0 +1,169 @@
+name: Build Patatofy IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: "Direct download URL to a decrypted Spotify IPA"
+        required: true
+        type: string
+
+env:
+  SWIFTPROTOBUF_VERSION: "1.29.0"
+  SWIFTPROTOBUF_SHA256: "1e94534463a7066e25fb2a2a81c90b9e071c91a482677c5716d41dbe7c03c544"
+  IVINJECT_SHA256: "6468457332e03c6a1613a26bf6e376eb204d7abeaf714c21499decaa2d6f8059"
+  IPAPATCH_SHA256: "e40d136d65028b6c276a0176528e4ccc42d01e576f4df5336a45acde1d098b10"
+  INSERT_DYLIB_COMMIT: "ce8b08ccc71bf3dd832b5b0c3296284dd2940f86"
+  IVINJECT_COMMIT: "6f1a9887df558cfbd6a3696f8b259720f457c0c5"
+  SAFARI_EXTENSION_COMMIT: "6523fcd3a45796beb89ce82f3f9ba032c85ae837"
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: read
+    env:
+      THEOS: ${{ github.workspace }}/theos
+
+    steps:
+      - name: Checkout Patatofy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: '16.2.0'
+
+      - name: Hide sensitive inputs
+        uses: levibostian/action-hide-sensitive-inputs@39cfbde19b3251728d2357dd0648172d1202c1ee # 1.2.1
+
+      - name: Download and validate Spotify IPA
+        id: spotify
+        env:
+          IPA_URL: ${{ inputs.ipa_url }}
+        run: |
+          if [[ ! "$IPA_URL" =~ ^https?:// ]]; then
+            echo "::error::The IPA URL must start with http:// or https://."
+            exit 1
+          fi
+
+          ipa="$RUNNER_TEMP/spotify.ipa"
+          curl -fL --retry 3 -o "$ipa" "$IPA_URL"
+
+          file_type=$(file --mime-type -b "$ipa")
+          if [[ "$file_type" != "application/x-ios-app" && "$file_type" != "application/zip" ]]; then
+            echo "::error::Validation failed: The downloaded file is not a valid IPA. Detected type: $file_type."
+            exit 1
+          fi
+
+          check_dir="$RUNNER_TEMP/ipa-check"
+          rm -rf "$check_dir"
+          unzip -q "$ipa" -d "$check_dir"
+
+          apps=("$check_dir"/Payload/*.app)
+          app="${apps[0]}"
+          if [[ ! -d "$app" || ! -f "$app/Info.plist" ]]; then
+            echo "::error::The downloaded archive does not contain a Payload/*.app folder."
+            exit 1
+          fi
+
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" 2>/dev/null || true)
+          if [[ "$bundle_id" != "com.spotify.client" ]]; then
+            echo "::error::The IPA is not Spotify. Bundle ID: ${bundle_id:-unknown}."
+            exit 1
+          fi
+
+          echo "ipa=$ipa" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Theos
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: theos/theos
+          path: theos
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          brew install make dpkg ldid
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+
+      - name: Download SwiftProtobuf
+        id: swiftprotobuf
+        run: |
+          dir="$RUNNER_TEMP/swiftprotobuf"
+          mkdir -p "$dir"
+          cd "$dir"
+          file="org.swift.protobuf.swiftprotobuf_${SWIFTPROTOBUF_VERSION}_iphoneos-arm.deb"
+          curl -fL --retry 3 -o "$file" "https://github.com/whoeevee/swift-protobuf/releases/download/${SWIFTPROTOBUF_VERSION}/${file}"
+          echo "${SWIFTPROTOBUF_SHA256}  $file" | shasum -a 256 -c -
+          ar -x "$file"
+          tar -xf data.tar.lzma
+          cp -R Library/Frameworks/SwiftProtobuf.framework "$THEOS/lib"
+          echo "deb=$dir/$file" >> "$GITHUB_OUTPUT"
+
+      - name: Build Patatofy tweak
+        id: tweak
+        run: |
+          make package FINALPACKAGE=1
+          deb=""
+          for candidate in packages/*_iphoneos-arm.deb; do
+            if [[ -f "$candidate" && "$candidate" != *debug* ]]; then
+              deb="$candidate"
+              break
+            fi
+          done
+          if [[ -z "$deb" ]]; then
+            echo "::error::No rootful Patatofy .deb was created."
+            exit 1
+          fi
+          echo "deb=$deb" >> "$GITHUB_OUTPUT"
+
+      - name: Set up IPA injection tools
+        run: |
+          fetch_commit() {
+            local repo="$1" dir="$2" commit="$3"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth 1 "https://github.com/${repo}.git" "$commit"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+          }
+
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+
+          fetch_commit "Tyilo/insert_dylib" "$RUNNER_TEMP/insert_dylib" "$INSERT_DYLIB_COMMIT"
+          xcrun clang -x c "$RUNNER_TEMP/insert_dylib/insert_dylib/main.c" -o "$bin/insert-dylib"
+          chmod +x "$bin/insert-dylib"
+
+          fetch_commit "whoeevee/ivinject" "$RUNNER_TEMP/ivinject" "$IVINJECT_COMMIT"
+          mkdir -p "$HOME/.ivinject"
+          cp -R "$RUNNER_TEMP/ivinject/KnownFrameworks/." "$HOME/.ivinject/"
+          curl -fL --retry 3 -o "$bin/ivinject-arm64" https://github.com/whoeevee/ivinject/releases/download/first/ivinject-arm64
+          echo "${IVINJECT_SHA256}  $bin/ivinject-arm64" | shasum -a 256 -c -
+          chmod +x "$bin/ivinject-arm64"
+
+          fetch_commit "BillyCurtis/OpenSpotifySafariExtension" "$RUNNER_TEMP/OpenSpotifySafariExtension" "$SAFARI_EXTENSION_COMMIT"
+
+          curl -fL --retry 3 -o "$bin/ipapatch" https://github.com/asdfzxcvbn/ipapatch/releases/download/v2.1.0/ipapatch.macos-arm64
+          echo "${IPAPATCH_SHA256}  $bin/ipapatch" | shasum -a 256 -c -
+          chmod +x "$bin/ipapatch"
+
+      - name: Create Patatofy IPA
+        run: |
+          mkdir -p dist
+          ivinject-arm64 "${{ steps.spotify.outputs.ipa }}" dist/Patatofy.ipa \
+            -i "${{ steps.tweak.outputs.deb }}" "${{ steps.swiftprotobuf.outputs.deb }}" \
+            "$RUNNER_TEMP/OpenSpotifySafariExtension/OpenSpotifySafariExtension.appex" \
+            -s - -d --level Optimal
+          ipapatch -input dist/Patatofy.ipa -output dist/Patatofy-patched.ipa
+
+      - name: Upload IPA files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Patatofy-IPA-${{ github.run_number }}
+          path: |
+            dist/Patatofy.ipa
+            dist/Patatofy-patched.ipa
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0

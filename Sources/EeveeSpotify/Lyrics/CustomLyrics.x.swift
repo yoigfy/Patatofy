@@ -69,7 +69,6 @@ private func loadCustomLyricsForCurrentTrack() throws -> Lyrics {
             case .invalidMusixmatchToken:
                 if !hasShownUnauthorizedPopUp {
                     PopUpHelper.showPopUp(
-                        delayed: false,
                         message: "musixmatch_unauthorized_popup".localized,
                         buttonText: "OK".uiKitLocalized
                     )
@@ -80,7 +79,6 @@ private func loadCustomLyricsForCurrentTrack() throws -> Lyrics {
             case .musixmatchRestricted:
                 if !hasShownRestrictedPopUp {
                     PopUpHelper.showPopUp(
-                        delayed: false,
                         message: "musixmatch_restricted_popup".localized,
                         buttonText: "OK".uiKitLocalized
                     )
@@ -171,6 +169,15 @@ func getLyricsDataForCurrentTrack(_ originalPath: String, originalLyrics: Lyrics
             $0.lineColor = Color.black.uInt32
             $0.activeLineColor = Color.white.uInt32
         }
+    }
+    
+    let appearanceOptions = UserDefaults.appearanceOptions
+    
+    if appearanceOptions.customLyricsTextColors {
+        var colors = lyrics.colors
+        colors.lineColor = Color(hex: appearanceOptions.lyricsInactiveLineColorHex).uInt32
+        colors.activeLineColor = Color(hex: appearanceOptions.lyricsActiveLineColorHex).uInt32
+        lyrics.colors = colors
     }
     
     return try lyrics.serializedBytes()
