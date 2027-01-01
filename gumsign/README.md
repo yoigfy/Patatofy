@@ -7,6 +7,7 @@ Gumsign is a site where you can install IPA files directly on your iPhone, get f
 - Recover a forgotten P12 password with the default list, a wordlist file, or pasted passwords.
 - Sign in with a working certificate, or upload your own P12.
 - Sign an IPA in your browser with zsign in WebAssembly. Use a working vault certificate or upload your own P12, provisioning profile, and password. The signing happens on your device.
+- Quick install KSign 1.6 and ESign 5.0.2: their IPAs are stored in `public/apps/`, so the signer can fetch them, sign them with your chosen certificate, and open the direct install link in one tap.
 - Install the signed IPA straight from Safari on an iPhone: **Install on iPhone** uploads the signed IPA and a small manifest to tmpfiles.org (files expire after one hour) and opens an `itms-services` install link. Desktop browsers keep the link and the **Download .ipa** button.
 - Download device profiles: RevokeDNS (one encrypted DNS setting for Apple's certificate, OCSP and PPQ domains, used both during install and after install) and a Gumsign Home Screen web clip.
 

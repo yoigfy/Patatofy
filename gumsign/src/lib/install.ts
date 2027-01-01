@@ -15,10 +15,13 @@ export interface InstallMeta {
 }
 
 const TMPFILES_UPLOAD = 'https://tmpfiles.org/api/v1/upload';
-const TMPFILES_DIRECT_LINK = /https:\/\/tmpfiles\.org\/dl\/\d+\.[0-9a-f]+\/[A-Za-z0-9]+\/[^"'\s<]+/;
+const TMPFILES_DIRECT_LINK =
+  /(?:https?:\/\/)?tmpfiles\.org\/dl\/\d+\.[0-9a-f]+\/[A-Za-z0-9]+\/[^"'\s<)\]}]+/;
 
 /** Small CORS relays used only to read the tmpfiles page and its download link. */
 const PAGE_RELAYS = [
+  (pageUrl: string) => `https://r.jina.ai/${pageUrl}`,
+  (pageUrl: string) => `https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`,
   (pageUrl: string) => `https://cors.eu.org/${pageUrl}`,
   (pageUrl: string) => `https://test.cors.workers.dev/?${pageUrl}`,
 ];
@@ -133,7 +136,9 @@ async function resolveDirectLink(pageUrl: string): Promise<string> {
       if (!response.ok) continue;
       const html = await response.text();
       const match = html.match(TMPFILES_DIRECT_LINK);
-      if (match) return match[0];
+      if (match) {
+        return /^https?:\/\//.test(match[0]) ? match[0] : `https://${match[0]}`;
+      }
     } catch {
       // Try the next relay.
     } finally {

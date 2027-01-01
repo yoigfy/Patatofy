@@ -33,6 +33,11 @@ import type { Certificate } from '../types';
 
 const NO_CERT_MESSAGE = 'There is not a working certificate. Please try again later.';
 
+const QUICK_APPS = [
+  { id: 'ksign', name: 'KSign', version: '1.6', file: 'ksign.ipa' },
+  { id: 'esign', name: 'ESign', version: '5.0.2', file: 'esign.ipa' },
+];
+
 function isWorking(cert: Certificate): boolean {
   if (statusKey(cert.status) !== 'signed') return false;
   const days = daysUntil(cert.valid_to);
@@ -88,6 +93,7 @@ export default function Signer() {
   const [ipaFile, setIpaFile] = useState<File | null>(null);
   const [outcome, setOutcome] = useState<SignOutcome>({ kind: 'idle' });
   const [install, setInstall] = useState<InstallState>({ phase: 'idle' });
+  const [quickName, setQuickName] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const autoPicked = useRef(false);
   const resultUrl = useRef<string | null>(null);
@@ -149,12 +155,34 @@ export default function Signer() {
       return;
     }
 
+    await runSign(ipaFile, false);
+  }
+
+  async function handleQuick(app: (typeof QUICK_APPS)[number]) {
+    if (signing) return;
+    setQuickName(app.name);
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}apps/${app.file}`);
+      if (!response.ok) {
+        throw new Error(`Could not download ${app.name} (HTTP ${response.status}).`);
+      }
+      const blob = await response.blob();
+      const file = new File([blob], app.file, { type: 'application/octet-stream' });
+      setIpaFile(file);
+      await runSign(file, true);
+    } catch (caught) {
+      setQuickName(null);
+      fail(caught instanceof Error ? caught.message : `Could not download ${app.name}.`);
+    }
+  }
+
+  async function runSign(file: File, autoInstall: boolean) {
     releaseResult();
     setInstall({ phase: 'idle' });
     setOutcome({ kind: 'signing', stage: 'fetching' });
 
     try {
-      const ipa = await ipaFile.arrayBuffer();
+      const ipa = await file.arrayBuffer();
       let p12: ArrayBuffer;
       let prov: ArrayBuffer;
       let p12Password: string;
@@ -191,7 +219,7 @@ export default function Signer() {
         setOutcome({ kind: 'signing', stage: step });
       });
 
-      const fileName = `${ipaFile.name.replace(/\.ipa$/i, '') || 'app'}-signed.ipa`;
+      const fileName = `${file.name.replace(/\.ipa$/i, '') || 'app'}-signed.ipa`;
       const url = URL.createObjectURL(
         new Blob([result.data as unknown as BlobPart], { type: 'application/octet-stream' }),
       );
@@ -205,19 +233,26 @@ export default function Signer() {
         meta: result.meta,
       });
       notify('IPA signed on this device', 'success');
+      if (autoInstall) {
+        await startInstall(result.data, fileName, result.meta);
+      }
     } catch (caught) {
       fail(caught instanceof Error ? caught.message : 'Signing failed. Try again.');
+    } finally {
+      setQuickName(null);
     }
   }
 
   async function handleInstall() {
     if (outcome.kind !== 'success' || install.phase === 'uploading') return;
+    await startInstall(outcome.data, outcome.fileName, outcome.meta);
+  }
+
+  async function startInstall(data: Uint8Array, fileName: string, meta: SignMeta) {
     setInstall({ phase: 'uploading', percent: 0 });
     try {
-      const blob = new Blob([outcome.data as unknown as BlobPart], {
-        type: 'application/octet-stream',
-      });
-      const href = await prepareInstallLink(blob, outcome.fileName, outcome.meta, (percent) => {
+      const blob = new Blob([data as unknown as BlobPart], { type: 'application/octet-stream' });
+      const href = await prepareInstallLink(blob, fileName, meta, (percent) => {
         setInstall({ phase: 'uploading', percent });
       });
       setInstall({ phase: 'ready', href });
@@ -244,6 +279,37 @@ export default function Signer() {
       </header>
 
       <div className="tool-single">
+        <section className="panel device-card quick-install" aria-labelledby="quick-install-title">
+          <div className="device-head">
+            <span className="device-icon" aria-hidden="true">
+              <Smartphone size={21} />
+            </span>
+            <div>
+              <h2 id="quick-install-title">KSign and ESign</h2>
+              <p>Install these apps directly. They get signed with your certificate choice below.</p>
+            </div>
+          </div>
+
+          <div className="device-actions">
+            {QUICK_APPS.map((app) => (
+              <button
+                key={app.id}
+                type="button"
+                className="btn btn-dark"
+                onClick={() => void handleQuick(app)}
+                disabled={signing}
+              >
+                {signing ? (
+                  <LoaderCircle size={16} className="spin" aria-hidden="true" />
+                ) : (
+                  <Smartphone size={16} aria-hidden="true" />
+                )}
+                {quickName === app.name ? `Preparing ${app.name}…` : `Install ${app.name}`}
+              </button>
+            ))}
+          </div>
+        </section>
+
         <form ref={formRef} className="tool-form-card" onSubmit={handleSubmit} noValidate>
           <div className="form-head">
             <h2>Sign an IPA</h2>
