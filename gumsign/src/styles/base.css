@@ -1,21 +1,21 @@
 :root {
-  --bg: #070708;
-  --surface: #101012;
-  --surface-2: #16161a;
-  --surface-3: #1c1c21;
-  --ink: #f5f5f4;
-  --ink-2: #d4d4d8;
-  --muted: #98989f;
-  --muted-2: #68686f;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.15);
-  --brand: #ff7aa8;
-  --good: #6ee7a8;
-  --good-soft: rgba(110, 231, 168, 0.12);
-  --bad: #ff7b72;
-  --bad-soft: rgba(255, 123, 114, 0.12);
-  --warn: #f0b866;
-  --warn-soft: rgba(240, 184, 102, 0.12);
+  --bg: #050505;
+  --surface: #0c0c0c;
+  --surface-2: #141414;
+  --surface-3: #1c1c1c;
+  --ink: #f5f5f5;
+  --ink-2: #d4d4d4;
+  --muted: #949494;
+  --muted-2: #666666;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --brand: #ffffff;
+  --good: #f5f5f5;
+  --good-soft: rgba(255, 255, 255, 0.08);
+  --bad: #d4d4d4;
+  --bad-soft: rgba(255, 255, 255, 0.06);
+  --warn: #e5e5e5;
+  --warn-soft: rgba(255, 255, 255, 0.06);
   --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
   --font-body: 'Manrope Variable', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
@@ -81,7 +81,7 @@ svg {
 }
 
 ::selection {
-  background: rgba(255, 122, 168, 0.35);
+  background: rgba(255, 255, 255, 0.3);
   color: #fff;
 }
 
@@ -206,7 +206,7 @@ svg {
 }
 
 .accent-underline {
-  background: linear-gradient(90deg, #fff 10%, #8b8b93 100%);
+  background: linear-gradient(90deg, #fff 10%, #8b8b8b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -262,8 +262,8 @@ svg {
 
 .btn-dark:hover:not(:disabled),
 .btn-pink:hover:not(:disabled) {
-  background: #e6e6e9;
-  border-color: #e6e6e9;
+  background: #e6e6e6;
+  border-color: #e6e6e6;
 }
 
 .btn-ghost {
@@ -362,9 +362,9 @@ svg {
   flex-wrap: wrap;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(240, 184, 102, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: var(--warn-soft);
-  color: #f2cd97;
+  color: #e5e5e5;
   font-size: 13px;
   margin-bottom: 18px;
 }
@@ -413,13 +413,13 @@ svg {
 .status-signed {
   background: var(--good-soft);
   color: var(--good);
-  border-color: rgba(110, 231, 168, 0.2);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .status-revoked {
   background: var(--bad-soft);
   color: var(--bad);
-  border-color: rgba(255, 123, 114, 0.22);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .count-pill {
@@ -468,7 +468,7 @@ svg {
 
 .copy-chip.copied {
   color: var(--good);
-  border-color: rgba(110, 231, 168, 0.3);
+  border-color: rgba(255, 255, 255, 0.26);
 }
 
 /* Toasts */
@@ -492,7 +492,7 @@ svg {
   padding: 10px 10px 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--line-strong);
-  background: #1a1a1f;
+  background: #181818;
   box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.85);
   color: var(--ink);
   font-size: 12.5px;

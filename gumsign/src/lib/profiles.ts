@@ -182,11 +182,11 @@ function buildHomeScreenIconBase64(): string | null {
     ctx.save();
     ctx.scale(scale, scale);
     ctx.fillStyle = '#F5F5F4';
-    drawRoundedSquare(ctx, 5, 5, 38, 38, 12);
+    drawRoundedSquare(ctx, 5, 5, 38, 38, 4);
     ctx.fill();
     ctx.fillStyle = '#0A0A0B';
     ctx.fill(new Path2D(LOGO_G_PATH));
-    ctx.fillStyle = '#FF7AA8';
+    ctx.fillStyle = '#0A0A0B';
     ctx.beginPath();
     ctx.arc(38, 11, 4, 0, Math.PI * 2);
     ctx.fill();

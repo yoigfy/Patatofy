@@ -94,9 +94,9 @@
 }
 
 .tag-required {
-  border-color: rgba(240, 184, 102, 0.25);
+  border-color: rgba(255, 255, 255, 0.22);
   background: var(--warn-soft);
-  color: #d9b27c;
+  color: #d4d4d4;
 }
 
 .field-side-note {
@@ -760,13 +760,13 @@
 }
 
 .report-summary-good {
-  border-color: rgba(110, 231, 168, 0.22);
-  background: linear-gradient(180deg, rgba(110, 231, 168, 0.08), rgba(110, 231, 168, 0.015));
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
 }
 
 .report-summary-bad {
-  border-color: rgba(255, 123, 114, 0.25);
-  background: linear-gradient(180deg, rgba(255, 123, 114, 0.08), rgba(255, 123, 114, 0.015));
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
 }
 
 .summary-icon {
@@ -898,7 +898,7 @@
 }
 
 .cert-report-card.is-revoked {
-  border-color: rgba(255, 123, 114, 0.22);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .cert-report-head {
@@ -1271,9 +1271,9 @@
   flex-direction: column;
   gap: 16px;
   padding: 22px;
-  border: 1px solid rgba(110, 231, 168, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(110, 231, 168, 0.07), rgba(110, 231, 168, 0.015));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
 }
 
 .crack-success-head {

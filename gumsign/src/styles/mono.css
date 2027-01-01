@@ -1,0 +1,93 @@
+/*
+ * Blocky monochrome pass.
+ * Black, gray and white only. Small radius everywhere, flat solid surfaces,
+ * no gradients, glows, blurs or drop shadows: each block is a plain frame.
+ */
+
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-radius: 3px !important;
+}
+
+body {
+  background-image: none !important;
+}
+
+.hero,
+.hero-highlight,
+.accent-underline,
+.signin-session,
+.cracker-intro,
+.report-summary-good,
+.report-summary-bad,
+.crack-success,
+.crack-success-card,
+.value-skeleton,
+.cert-skeleton,
+.table-skeleton-row {
+  background: var(--surface) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: inherit;
+  animation: none !important;
+}
+
+.hero-highlight,
+.accent-underline {
+  -webkit-text-fill-color: currentColor;
+}
+
+.hero {
+  border-color: var(--line-strong) !important;
+}
+
+.panel,
+.hero,
+.crack-success,
+.cracker-intro,
+.signin-session,
+.report-summary,
+.report-summary-good,
+.report-summary-bad,
+.toast,
+.cert-skeleton {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: var(--line) !important;
+}
+
+.live-dot,
+.api-online {
+  box-shadow: none !important;
+}
+
+.toast,
+.sidebar,
+.mobile-bar,
+.topbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+::selection {
+  background: #ffffff;
+  color: #050505;
+}
+
+.drawer-backdrop,
+.mobile-backdrop,
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.78) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.drawer,
+.mobile-nav,
+.sidebar {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
