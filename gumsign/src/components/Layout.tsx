@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   BadgeCheck,
   CircleCheck,
   CircleUserRound,
@@ -19,7 +18,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCertificates } from '../context/CertificatesContext';
 import { useToast } from '../context/ToastContext';
-import { SITE_URL } from '../lib/api';
 import Logo from './Logo';
 
 interface NavItem {
@@ -204,12 +202,7 @@ export default function Layout() {
           <span className="footer-sep" aria-hidden="true">
             ·
           </span>
-          <span>
-            <a href={SITE_URL} target="_blank" rel="noreferrer">
-              sideloading.net <ArrowUpRight size={12} />
-            </a>{' '}
-            API · Not affiliated with Apple.
-          </span>
+          <span>Not affiliated with Apple.</span>
         </footer>
       </div>
     </div>

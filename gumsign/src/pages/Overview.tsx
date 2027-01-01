@@ -102,7 +102,8 @@ export default function Overview() {
       <section className="hero-panel" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h2 id="hero-title">
-            Certificates, <span className="hero-highlight">checked</span> and ready.
+            Install IPA files <span className="hero-highlight">directly</span> from your iPhone. Get free
+            certificates and sign apps in your browser.
           </h2>
           <div className="hero-actions">
             <Link to="/certificates" className="btn btn-dark">

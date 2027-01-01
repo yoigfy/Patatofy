@@ -321,8 +321,7 @@ export default function CertificateDrawer({ cert, tab, onClose }: CertificateDra
 
           <p className="drawer-footnote">
             <Info size={14} aria-hidden="true" />
-            Data comes from the public NexCerts repository through sideloading.net. Use certificates only for
-            lawful sideloading.
+            Data comes from the public NexCerts repository. Use certificates only for lawful sideloading.
           </p>
         </div>
       </aside>

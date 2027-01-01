@@ -8,7 +8,6 @@ import type {
 } from '../types';
 
 export const API_BASE = 'https://api.sideloading.net';
-export const SITE_URL = 'https://sideloading.net';
 
 export class ApiError extends Error {
   status: number | null;
@@ -50,7 +49,7 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError('Could not reach the sideloading.net API. Check your connection and try again.');
+    throw new ApiError('Could not reach the server. Check your connection and try again.');
   }
 
   const payload = await readJson<T>(response);

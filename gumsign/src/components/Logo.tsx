@@ -15,10 +15,7 @@ export default function Logo({ compact = false }: LogoProps) {
       </svg>
       {!compact && (
         <span className="logo-type">
-          <span className="logo-word">
-            gumsign<span className="logo-dot">.</span>
-          </span>
-          <span className="logo-caption">certificate toolkit</span>
+          <span className="logo-word">Gumsign</span>
         </span>
       )}
     </span>

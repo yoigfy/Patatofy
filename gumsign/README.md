@@ -1,6 +1,6 @@
 # Gumsign
 
-A dark, simple web app for NexCerts certificates, built on the public sideloading.net API.
+Gumsign is a site where you can install IPA files directly on your iPhone, get free certificates, and sign apps in your browser.
 
 - Browse the vault: signed, revoked, and profile-only certificates.
 - Check a P12 certificate or a provisioning profile.
@@ -41,8 +41,8 @@ The app uses hash routing (`#/signer`, `#/profiles`), so no rewrite rules are ne
 
 ## Notes
 
-- The RevokeDNS profile has one DNS payload and points Apple's check domains to sideloading.net's encrypted DNS resolver (`https://dns.sideloading.net/dns-query`). Gumsign does not run its own DNS server. The profile is unsigned, so install it from Settings → Profile Downloaded.
-- That resolver blocks OCSP, CRL and appattest checks but allows PPQ, so installs and first launches work. sideloading.net's separate after-install resolver (`/ppq/dns-query`) also blocks PPQ; Gumsign does not use it, so Apple can still revoke an app through PPQ after install.
+- The RevokeDNS profile has one DNS payload and points Apple's check domains to an encrypted DNS resolver (DNS over HTTPS). Gumsign does not run its own DNS server. The profile is unsigned, so install it from Settings → Profile Downloaded.
+- That resolver blocks OCSP, CRL and appattest checks but allows PPQ, so installs and first launches work. It does not block PPQ, so Apple can still revoke an app through PPQ after install.
 - OTA install needs a certificate trusted on the iPhone (enterprise or ad hoc with the device UDID in the profile) and the signed IPA plus `manifest.plist` on public HTTPS. tmpfiles.org serves the manifest as `text/xml` and the IPA as an app binary, and deletes both after one hour. If the upload fails (for example a file over 100 MB), use **Download .ipa**.
-- Certificates, status, and passwords come from the public sideloading.net API. Gumsign is not affiliated with Apple or sideloading.net.
+- Certificates, status, and passwords come from a public API. Gumsign is not affiliated with Apple.
 - The IPA signer vendors the MIT-licensed zsign build in `public/zsign/`; see `public/zsign/LICENSE.txt`.
