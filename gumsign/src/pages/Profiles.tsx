@@ -22,8 +22,7 @@ import {
 type DnsCheckState = 'idle' | 'checking' | DnsStatus;
 
 const DNS_STATUS_LABEL: Record<DnsStatus, { tone: 'good' | 'warn' | 'neutral'; text: string }> = {
-  protected: { tone: 'good', text: 'Protected' },
-  'install-mode': { tone: 'warn', text: 'Install mode' },
+  active: { tone: 'good', text: 'Active' },
   'not-installed': { tone: 'warn', text: 'Not active' },
   unknown: { tone: 'neutral', text: 'Could not check' },
 };

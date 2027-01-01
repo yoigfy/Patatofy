@@ -3,6 +3,14 @@ import JSZip from 'jszip';
 
 type ProgressStep = 'loading' | 'unpacking' | 'signing' | 'packing';
 
+export interface SignMeta {
+  bundleId: string;
+  version: string;
+  title: string;
+}
+
+type PlistValue = string | number | boolean | null | PlistValue[] | { [key: string]: PlistValue };
+
 interface SignRequest {
   id: number;
   ipa: ArrayBuffer;
@@ -121,7 +129,144 @@ function mapSignError(error: unknown): string {
   return `Signing failed: ${raw}`;
 }
 
-async function runSign(request: SignRequest, progress: (step: ProgressStep) => void): Promise<Uint8Array> {
+/** Read the few Info.plist values that the iOS install manifest needs. */
+function parseBinaryPlist(bytes: Uint8Array): PlistValue | null {
+  if (bytes.length < 40) return null;
+  const magic = String.fromCharCode(...bytes.slice(0, 8));
+  if (magic !== 'bplist00') return null;
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const trailer = bytes.length - 32;
+  const offsetSize = bytes[trailer + 6];
+  const refSize = bytes[trailer + 7];
+  const numObjects = Number(view.getBigUint64(trailer + 8));
+  const topObject = Number(view.getBigUint64(trailer + 16));
+  const offsetTable = Number(view.getBigUint64(trailer + 24));
+  if (!offsetSize || !refSize || numObjects === 0 || numObjects > 500_000) return null;
+  if (offsetTable + numObjects * offsetSize > bytes.length) return null;
+
+  const readUInt = (pos: number, size: number): number => {
+    let value = 0;
+    for (let i = 0; i < size; i++) value = value * 256 + bytes[pos + i];
+    return value;
+  };
+  const offsets: number[] = [];
+  for (let i = 0; i < numObjects; i++) {
+    offsets.push(readUInt(offsetTable + i * offsetSize, offsetSize));
+  }
+
+  const parseObject = (index: number, depth: number): PlistValue => {
+    if (depth > 32 || index < 0 || index >= numObjects) return null;
+    const pos = offsets[index];
+    if (pos >= bytes.length) return null;
+    const marker = bytes[pos];
+    const type = marker >> 4;
+    const info = marker & 0x0f;
+    const lengthInfo = (): { length: number; start: number } | null => {
+      if (info !== 0x0f) return { length: info, start: pos + 1 };
+      const intMarker = bytes[pos + 1];
+      if ((intMarker >> 4) !== 0x1) return null;
+      const size = 1 << (intMarker & 0x0f);
+      if (pos + 2 + size > bytes.length) return null;
+      const length = readUInt(pos + 2, size);
+      return length <= bytes.length ? { length, start: pos + 2 + size } : null;
+    };
+
+    if (type === 0x0) return info === 0x09 ? true : info === 0x08 ? false : null;
+    if (type === 0x1) {
+      const size = 1 << info;
+      let value = 0;
+      for (let i = 0; i < size; i++) value = value * 256 + bytes[pos + 1 + i];
+      return value;
+    }
+    if (type === 0x2) return 0;
+    if (type === 0x3) return 0;
+    if (type === 0x4) return '';
+    if (type === 0x5) {
+      const span = lengthInfo();
+      if (!span || span.start + span.length > bytes.length) return '';
+      let text = '';
+      for (let i = 0; i < span.length; i++) text += String.fromCharCode(bytes[span.start + i]);
+      return text;
+    }
+    if (type === 0x6) {
+      const span = lengthInfo();
+      if (!span || span.start + span.length * 2 > bytes.length) return '';
+      let text = '';
+      for (let i = 0; i < span.length; i++) {
+        text += String.fromCharCode((bytes[span.start + i * 2] << 8) | bytes[span.start + i * 2 + 1]);
+      }
+      return text;
+    }
+    if (type === 0xa) {
+      const span = lengthInfo();
+      if (!span || span.start + span.length * refSize > bytes.length) return [];
+      const items: PlistValue[] = [];
+      for (let i = 0; i < span.length; i++) {
+        items.push(parseObject(readUInt(span.start + i * refSize, refSize), depth + 1));
+      }
+      return items;
+    }
+    if (type === 0xd) {
+      const span = lengthInfo();
+      if (!span || span.start + span.length * 2 * refSize > bytes.length) return {};
+      const dict: { [key: string]: PlistValue } = {};
+      for (let i = 0; i < span.length; i++) {
+        const key = parseObject(readUInt(span.start + i * refSize, refSize), depth + 1);
+        const value = parseObject(readUInt(span.start + (span.length + i) * refSize, refSize), depth + 1);
+        if (typeof key === 'string') dict[key] = value;
+      }
+      return dict;
+    }
+    return null;
+  };
+
+  return parseObject(topObject, 0);
+}
+
+function parseXmlPlistKeys(bytes: Uint8Array): { [key: string]: PlistValue } | null {
+  const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  const dict: { [key: string]: PlistValue } = {};
+  const pattern = /<key>([^<]+)<\/key>\s*<string>([^<]*)<\/string>/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    dict[match[1]] = match[2]
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'");
+  }
+  return Object.keys(dict).length > 0 ? dict : null;
+}
+
+function extractMeta(fs: EmscriptenFS, inputRoot: string): SignMeta {
+  const fallback: SignMeta = { bundleId: 'com.example.app', version: '1.0', title: 'App' };
+  try {
+    const payload = `${inputRoot}/Payload`;
+    const appName = fs.readdir(payload).find((name) => name.endsWith('.app'));
+    if (!appName) return fallback;
+    fallback.title = appName.replace(/\.app$/, '');
+    const bytes = fs.readFile(`${payload}/${appName}/Info.plist`);
+    const parsed = parseBinaryPlist(bytes) ?? parseXmlPlistKeys(bytes);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
+    const dict = parsed as { [key: string]: PlistValue };
+    const text = (key: string): string =>
+      typeof dict[key] === 'string' && (dict[key] as string).trim() ? (dict[key] as string).trim() : '';
+    return {
+      bundleId: text('CFBundleIdentifier') || fallback.bundleId,
+      version: text('CFBundleShortVersionString') || text('CFBundleVersion') || fallback.version,
+      title: text('CFBundleDisplayName') || text('CFBundleName') || fallback.title,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+async function runSign(
+  request: SignRequest,
+  progress: (step: ProgressStep) => void,
+): Promise<{ data: Uint8Array; meta: SignMeta }> {
   progress('loading');
   const client = await loadClient();
   const fs = client.mod.FS;
@@ -155,6 +300,8 @@ async function runSign(request: SignRequest, progress: (step: ProgressStep) => v
       if (slash > 0) fs.mkdirTree(target.slice(0, slash));
       fs.writeFile(target, data, { canOwn: true });
     }
+
+    const meta = extractMeta(fs, inputRoot);
 
     const pkeyFile = `${assetRoot}/pkey.bin`;
     fs.writeFile(pkeyFile, new Uint8Array(request.p12), { canOwn: true });
@@ -190,11 +337,12 @@ async function runSign(request: SignRequest, progress: (step: ProgressStep) => v
     };
     walk(inputRoot);
 
-    return await output.generateAsync({
+    const data = await output.generateAsync({
       type: 'uint8array',
       compression: 'DEFLATE',
       compressionOptions: { level: 6 },
     });
+    return { data, meta };
   } finally {
     removeTree(fs, workspace);
   }
@@ -206,10 +354,10 @@ scope.onmessage = (event: MessageEvent<SignRequest>) => {
 
   void (async () => {
     try {
-      const data = await runSign(request, (step) => {
+      const { data, meta } = await runSign(request, (step) => {
         scope.postMessage({ id: request.id, type: 'progress', step });
       });
-      scope.postMessage({ id: request.id, type: 'done', data }, [data.buffer]);
+      scope.postMessage({ id: request.id, type: 'done', data, meta }, [data.buffer]);
     } catch (error) {
       scope.postMessage({
         id: request.id,

@@ -12,6 +12,7 @@ import {
   Package,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   TriangleAlert,
 } from 'lucide-react';
@@ -21,7 +22,13 @@ import { useCertificates } from '../context/CertificatesContext';
 import { useToast } from '../context/ToastContext';
 import { certDownloadUrl, fetchCertificatePassword } from '../lib/api';
 import { certNumber, certTitle, daysUntil, formatDate, formatBytes, statusKey } from '../lib/format';
-import { SIGN_STEP_LABELS, signIpaInBrowser, type SignStep } from '../lib/signer';
+import { prepareInstallLink } from '../lib/install';
+import {
+  SIGN_STEP_LABELS,
+  signIpaInBrowser,
+  type SignMeta,
+  type SignStep,
+} from '../lib/signer';
 import type { Certificate } from '../types';
 
 const NO_CERT_MESSAGE = 'There is not a working certificate. Please try again later.';
@@ -37,8 +44,28 @@ type SignSource = 'vault' | 'upload';
 type SignOutcome =
   | { kind: 'idle' }
   | { kind: 'signing'; stage: 'fetching' | SignStep }
-  | { kind: 'success'; fileName: string; size: number; url: string }
+  | {
+      kind: 'success';
+      fileName: string;
+      size: number;
+      url: string;
+      data: Uint8Array;
+      meta: SignMeta;
+    }
   | { kind: 'error'; message: string };
+
+type InstallState =
+  | { phase: 'idle' }
+  | { phase: 'uploading'; percent: number }
+  | { phase: 'ready'; href: string }
+  | { phase: 'error'; message: string };
+
+function isIOS(): boolean {
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
 
 export default function Signer() {
   const { lists, status, error, refreshing, refresh } = useCertificates();
@@ -60,6 +87,7 @@ export default function Signer() {
   const [showPassword, setShowPassword] = useState(false);
   const [ipaFile, setIpaFile] = useState<File | null>(null);
   const [outcome, setOutcome] = useState<SignOutcome>({ kind: 'idle' });
+  const [install, setInstall] = useState<InstallState>({ phase: 'idle' });
   const formRef = useRef<HTMLFormElement>(null);
   const autoPicked = useRef(false);
   const resultUrl = useRef<string | null>(null);
@@ -104,6 +132,7 @@ export default function Signer() {
   function signAnother() {
     releaseResult();
     setIpaFile(null);
+    setInstall({ phase: 'idle' });
     setOutcome({ kind: 'idle' });
   }
 
@@ -121,6 +150,7 @@ export default function Signer() {
     }
 
     releaseResult();
+    setInstall({ phase: 'idle' });
     setOutcome({ kind: 'signing', stage: 'fetching' });
 
     try {
@@ -157,19 +187,46 @@ export default function Signer() {
         p12Password = password;
       }
 
-      const bytes = await signIpaInBrowser({ ipa, p12, prov, password: p12Password }, (step) => {
+      const result = await signIpaInBrowser({ ipa, p12, prov, password: p12Password }, (step) => {
         setOutcome({ kind: 'signing', stage: step });
       });
 
       const fileName = `${ipaFile.name.replace(/\.ipa$/i, '') || 'app'}-signed.ipa`;
       const url = URL.createObjectURL(
-        new Blob([bytes as unknown as BlobPart], { type: 'application/octet-stream' }),
+        new Blob([result.data as unknown as BlobPart], { type: 'application/octet-stream' }),
       );
       resultUrl.current = url;
-      setOutcome({ kind: 'success', fileName, size: bytes.byteLength, url });
+      setOutcome({
+        kind: 'success',
+        fileName,
+        size: result.data.byteLength,
+        url,
+        data: result.data,
+        meta: result.meta,
+      });
       notify('IPA signed on this device', 'success');
     } catch (caught) {
       fail(caught instanceof Error ? caught.message : 'Signing failed. Try again.');
+    }
+  }
+
+  async function handleInstall() {
+    if (outcome.kind !== 'success' || install.phase === 'uploading') return;
+    setInstall({ phase: 'uploading', percent: 0 });
+    try {
+      const blob = new Blob([outcome.data as unknown as BlobPart], {
+        type: 'application/octet-stream',
+      });
+      const href = await prepareInstallLink(blob, outcome.fileName, outcome.meta, (percent) => {
+        setInstall({ phase: 'uploading', percent });
+      });
+      setInstall({ phase: 'ready', href });
+      if (isIOS()) window.location.href = href;
+    } catch (caught) {
+      setInstall({
+        phase: 'error',
+        message: caught instanceof Error ? caught.message : 'Could not prepare the install link.',
+      });
     }
   }
 
@@ -419,11 +476,50 @@ export default function Signer() {
               <div className="crack-password-box">
                 <div className="crack-password-row">
                   <code>{formatBytes(outcome.size)}</code>
-                  <a className="btn btn-dark crack-copy-button" href={outcome.url} download={outcome.fileName}>
-                    <Download size={16} aria-hidden="true" />
-                    Download .ipa
-                  </a>
+                  <div className="crack-actions">
+                    {install.phase === 'ready' ? (
+                      <a className="btn btn-dark crack-copy-button" href={install.href}>
+                        <Smartphone size={16} aria-hidden="true" />
+                        Install now
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-dark crack-copy-button"
+                        onClick={() => void handleInstall()}
+                        disabled={install.phase === 'uploading'}
+                      >
+                        {install.phase === 'uploading' ? (
+                          <LoaderCircle size={16} className="spin" aria-hidden="true" />
+                        ) : (
+                          <Smartphone size={16} aria-hidden="true" />
+                        )}
+                        {install.phase === 'uploading'
+                          ? `Preparing… ${install.percent}%`
+                          : 'Install on iPhone'}
+                      </button>
+                    )}
+                    <a
+                      className="btn btn-ghost crack-copy-button"
+                      href={outcome.url}
+                      download={outcome.fileName}
+                    >
+                      <Download size={16} aria-hidden="true" />
+                      Download .ipa
+                    </a>
+                  </div>
                 </div>
+                {install.phase === 'uploading' && (
+                  <p className="install-status">Uploading the IPA for the install link…</p>
+                )}
+                {install.phase === 'ready' && (
+                  <p className="install-status">Tap "Install now" on your iPhone. The link works for 1 hour.</p>
+                )}
+                {install.phase === 'error' && (
+                  <p className="install-status install-status-error">
+                    {install.message} Use Download .ipa instead.
+                  </p>
+                )}
               </div>
 
               <div className="crack-next">

@@ -2142,3 +2142,28 @@
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Signer: install actions */
+.crack-password-row {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.crack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.install-status {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.install-status-error {
+  color: var(--warn);
+}

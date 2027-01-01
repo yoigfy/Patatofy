@@ -7,6 +7,17 @@ export const SIGN_STEP_LABELS: Record<SignStep, string> = {
   packing: 'Packing the signed IPA…',
 };
 
+export interface SignMeta {
+  bundleId: string;
+  version: string;
+  title: string;
+}
+
+export interface SignResult {
+  data: Uint8Array;
+  meta: SignMeta;
+}
+
 export interface SignIpaInput {
   ipa: ArrayBuffer;
   p12: ArrayBuffer;
@@ -16,7 +27,7 @@ export interface SignIpaInput {
 
 type WorkerReply =
   | { id: number; type: 'progress'; step: SignStep }
-  | { id: number; type: 'done'; data: Uint8Array }
+  | { id: number; type: 'done'; data: Uint8Array; meta: SignMeta }
   | { id: number; type: 'error'; message: string };
 
 /**
@@ -26,7 +37,7 @@ type WorkerReply =
 export function signIpaInBrowser(
   input: SignIpaInput,
   onStep: (step: SignStep) => void,
-): Promise<Uint8Array> {
+): Promise<SignResult> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
     try {
@@ -52,7 +63,7 @@ export function signIpaInBrowser(
         onStep(reply.step);
       } else if (reply.type === 'done') {
         finish();
-        resolve(reply.data);
+        resolve({ data: reply.data, meta: reply.meta });
       } else if (reply.type === 'error') {
         finish();
         reject(new Error(reply.message));

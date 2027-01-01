@@ -1,15 +1,15 @@
 /**
  * Configuration profile builders for Gumsign.
  *
- * RevokeDNS mirrors the NexRevokeDNS profile from sideloading.net:
- * encrypted DNS (DNS over HTTPS) payloads for Apple's certificate, OCSP and
- * PPQ domains. The resolver does the blocking. Gumsign does not run a resolver.
+ * RevokeDNS uses one encrypted DNS (DNS over HTTPS) setting for Apple's
+ * certificate, OCSP and PPQ domains, served by sideloading.net's resolver.
+ * It points at the resolver rules that allow PPQ, so installs and first
+ * launches work, while Apple's OCSP, CRL and appattest checks are blocked.
+ * Gumsign does not run a resolver.
  */
 
-export const REVOKE_DOH_DURING_INSTALL = 'https://dns.sideloading.net/ppq/dns-query';
-export const REVOKE_DOH_AFTER_INSTALL = 'https://dns.sideloading.net/dns-query';
+export const REVOKE_DOH_URL = 'https://dns.sideloading.net/dns-query';
 export const DNS_CHECK_URL = 'https://dns-check.novadev.vip/checkDNS';
-export const PPQ_CHECK_URL = 'https://ppq-check.novadev.vip/checkPPQ';
 
 /** Apple domains that take part in certificate revocation, OCSP and PPQ checks. */
 export const REVOKE_BLOCKED_DOMAINS = [
@@ -102,19 +102,12 @@ ${domains}
 }
 
 export function buildRevokeDnsProfile(): string {
-  const duringInstall = dnsPayload({
-    displayName: 'Use during install - Gumsign RevokeDNS',
-    identifier: 'com.gumsign.revokedns.duringinstall',
-    serverUrl: REVOKE_DOH_DURING_INSTALL,
+  const dns = dnsPayload({
+    displayName: 'Gumsign RevokeDNS',
+    identifier: 'com.gumsign.revokedns.dns',
+    serverUrl: REVOKE_DOH_URL,
     description:
-      'Encrypted DNS that allows Apple PPQ checks, so app installs work. Select this setting while you install an app.',
-  });
-  const afterInstall = dnsPayload({
-    displayName: 'Use after installing - Gumsign RevokeDNS',
-    identifier: 'com.gumsign.revokedns.afterinstall',
-    serverUrl: REVOKE_DOH_AFTER_INSTALL,
-    description:
-      'Encrypted DNS that blocks Apple revocation, OCSP and PPQ checks. Select this setting after the app is installed.',
+      'Encrypted DNS that blocks Apple OCSP, CRL and appattest checks and keeps app installs working.',
   });
 
   return withFreshUuids(`<?xml version="1.0" encoding="UTF-8"?>
@@ -123,11 +116,10 @@ export function buildRevokeDnsProfile(): string {
 <dict>
   <key>PayloadContent</key>
   <array>
-${duringInstall}
-${afterInstall}
+${dns}
   </array>
   <key>PayloadDescription</key>
-  <string>Gumsign RevokeDNS uses encrypted DNS (DNS over HTTPS) to help stop certificate revokes. Install the profile, then pick a Gumsign RevokeDNS setting in Settings, General, VPN and Device Management.</string>
+  <string>Gumsign RevokeDNS uses encrypted DNS (DNS over HTTPS) to block Apple certificate revoke checks.</string>
   <key>PayloadDisplayName</key>
   <string>Gumsign RevokeDNS</string>
   <key>PayloadIdentifier</key>
@@ -304,19 +296,15 @@ async function probeJson(url: string): Promise<ProbeResult> {
   }
 }
 
-export type DnsStatus = 'not-installed' | 'install-mode' | 'protected' | 'unknown';
+export type DnsStatus = 'active' | 'not-installed' | 'unknown';
 
 /**
- * Same check idea as sideloading.net: the check hosts resolve through the
+ * Same check idea as sideloading.net: the check host resolves through the
  * custom DNS resolver when the profile is active, so the request fails.
  */
 export async function checkRevokeDnsStatus(): Promise<DnsStatus> {
   const dns = await probeJson(DNS_CHECK_URL);
   if (dns === 'json') return 'not-installed';
   if (dns === 'http-error') return 'unknown';
-
-  const ppq = await probeJson(PPQ_CHECK_URL);
-  if (ppq === 'json') return 'install-mode';
-  if (ppq === 'http-error') return 'unknown';
-  return 'protected';
+  return 'active';
 }

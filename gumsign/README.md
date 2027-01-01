@@ -6,8 +6,9 @@ A dark, simple web app for NexCerts certificates, built on the public sideloadin
 - Check a P12 certificate or a provisioning profile.
 - Recover a forgotten P12 password with the default list, a wordlist file, or pasted passwords.
 - Sign in with a working certificate, or upload your own P12.
-- Sign an IPA in your browser with zsign in WebAssembly. Use a working vault certificate or upload your own P12, provisioning profile, and password. The IPA is never uploaded.
-- Download device profiles: RevokeDNS (encrypted DNS that stops Apple revoke and PPQ checks) and a Gumsign Home Screen web clip.
+- Sign an IPA in your browser with zsign in WebAssembly. Use a working vault certificate or upload your own P12, provisioning profile, and password. The signing happens on your device.
+- Install the signed IPA straight from Safari on an iPhone: **Install on iPhone** uploads the signed IPA and a small manifest to tmpfiles.org (files expire after one hour) and opens an `itms-services` install link. Desktop browsers keep the link and the **Download .ipa** button.
+- Download device profiles: RevokeDNS (one encrypted DNS setting for Apple's certificate, OCSP and PPQ domains, used both during install and after install) and a Gumsign Home Screen web clip.
 
 ![Overview](screenshots/overview.png)
 ![IPA signer](screenshots/signer-upload.png)
@@ -40,6 +41,8 @@ The app uses hash routing (`#/signer`, `#/profiles`), so no rewrite rules are ne
 
 ## Notes
 
-- The RevokeDNS profile points Apple's check domains to sideloading.net's encrypted DNS resolver (`dns.sideloading.net`). Gumsign does not run its own DNS server. The profile is unsigned, so install it from Settings → Profile Downloaded.
+- The RevokeDNS profile has one DNS payload and points Apple's check domains to sideloading.net's encrypted DNS resolver (`https://dns.sideloading.net/dns-query`). Gumsign does not run its own DNS server. The profile is unsigned, so install it from Settings → Profile Downloaded.
+- That resolver blocks OCSP, CRL and appattest checks but allows PPQ, so installs and first launches work. sideloading.net's separate after-install resolver (`/ppq/dns-query`) also blocks PPQ; Gumsign does not use it, so Apple can still revoke an app through PPQ after install.
+- OTA install needs a certificate trusted on the iPhone (enterprise or ad hoc with the device UDID in the profile) and the signed IPA plus `manifest.plist` on public HTTPS. tmpfiles.org serves the manifest as `text/xml` and the IPA as an app binary, and deletes both after one hour. If the upload fails (for example a file over 100 MB), use **Download .ipa**.
 - Certificates, status, and passwords come from the public sideloading.net API. Gumsign is not affiliated with Apple or sideloading.net.
 - The IPA signer vendors the MIT-licensed zsign build in `public/zsign/`; see `public/zsign/LICENSE.txt`.
